@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurveyReady | Environmental Compliance</title>
+  <meta name="description" content="Static Azure-ready environmental compliance logging application built from Legent peri-operative temperature, humidity, ventilation policy." />
+  <style>
+    :root{
+      --bg:#07111f;--panel:#0f1d2e;--panel2:#142842;--card:rgba(255,255,255,.078);
+      --text:#f8fafc;--muted:#a9b7ca;--line:rgba(255,255,255,.15);
+      --blue:#38bdf8;--purple:#a78bfa;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;
+      --radius:22px;--shadow:0 18px 50px rgba(0,0,0,.35)
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);
+      background:radial-gradient(circle at 8% 0%,rgba(56,189,248,.19),transparent 34%),radial-gradient(circle at 98% 20%,rgba(167,139,250,.14),transparent 32%),linear-gradient(135deg,#06101d,#0a1422 55%,#07111f);min-height:100vh}
+    header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px clamp(16px,4vw,46px);border-bottom:1px solid var(--line);background:rgba(7,17,31,.86);backdrop-filter:blur(14px)}
+    .brand{display:flex;align-items:center;gap:14px}.logo{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-weight:950;color:#06101d;background:linear-gradient(135deg,var(--blue),#e0f2fe 55%,var(--purple));box-shadow:0 12px 30px rgba(56,189,248,.25)}
+    h1,h2,h3{margin:0} h1{font-size:clamp(1.45rem,2.7vw,2.35rem);letter-spacing:-.045em} h2{font-size:1.25rem;letter-spacing:-.025em} h3{font-size:1rem}
+    p{color:var(--muted);line-height:1.55}.tagline{margin:3px 0 0;font-size:.92rem}.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    button{border:0;border-radius:999px;padding:11px 15px;font-weight:850;cursor:pointer;color:#06101d;background:linear-gradient(135deg,var(--blue),#e0f2fe);box-shadow:0 10px 26px rgba(56,189,248,.16);transition:.16s transform,.16s opacity}
+    button:hover{transform:translateY(-1px)} button.secondary{background:rgba(255,255,255,.075);border:1px solid var(--line);color:var(--text);box-shadow:none} button.danger{background:linear-gradient(135deg,#ef4444,#fca5a5)}
+    main{display:grid;gap:22px;padding:26px clamp(16px,4vw,46px) 46px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}.card{background:linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.055));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+    .metric{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.metric strong{display:block;font-size:2rem;letter-spacing:-.05em;margin-top:8px}
+    .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:.76rem;font-weight:850;color:var(--muted);white-space:nowrap}
+    .pill.good{background:rgba(34,197,94,.13);border-color:rgba(34,197,94,.24);color:#bbf7d0}.pill.warn{background:rgba(245,158,11,.13);border-color:rgba(245,158,11,.24);color:#fde68a}.pill.bad{background:rgba(239,68,68,.13);border-color:rgba(239,68,68,.24);color:#fecaca}
+    nav.tabs{display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.055);border:1px solid var(--line);padding:8px;border-radius:999px;width:fit-content}.tab{background:transparent;box-shadow:none;color:var(--muted)}.tab.active{background:rgba(255,255,255,.13);color:var(--text)}
+    .view{display:none}.view.active{display:grid;gap:18px}
+    label{display:block;margin:0 0 7px;color:#dbeafe;font-size:.84rem;font-weight:850} input,select,textarea{width:100%;border:1px solid var(--line);background:rgba(3,10,20,.48);color:var(--text);border-radius:14px;padding:12px 13px;outline:none;font:inherit} textarea{min-height:102px;resize:vertical}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}.table-wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;border-radius:18px;overflow:hidden;font-size:.9rem} th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:#dbeafe;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em} tr:hover td{background:rgba(255,255,255,.035)}
+    .muted{color:var(--muted)}.small{font-size:.84rem}.notice{border-left:4px solid var(--blue);padding:14px 16px;border-radius:16px;background:rgba(56,189,248,.1);color:#dbeafe}.divider{height:1px;background:var(--line);margin:14px 0}.kbd{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:2px 6px}.footer-note{font-size:.82rem;color:var(--muted);margin-top:10px}
+    .matrix-card{display:grid;gap:12px}.matrix-row{display:grid;grid-template-columns:1.1fr .8fr .8fr .8fr;gap:12px;padding:14px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.055)}
+    @media(max-width:980px){.span-3,.span-4,.span-5,.span-7,.span-8{grid-column:span 12}header{align-items:flex-start;flex-direction:column}.actions{justify-content:flex-start}.matrix-row{grid-template-columns:1fr}}
+    @media(max-width:640px){.form-grid{grid-template-columns:1fr}nav.tabs{width:100%;border-radius:22px}.tab{flex:1 1 auto}}
+    @media print{body{background:white;color:#111827}header,nav.tabs,.no-print,button{display:none!important}main{padding:0}.view{display:block!important}.grid{display:block}.card{box-shadow:none;border:1px solid #d1d5db;background:white;color:#111827;margin-bottom:12px;page-break-inside:avoid}p,.muted,.small,.footer-note{color:#374151}th,td{border-color:#d1d5db;color:#111827}.pill{border-color:#d1d5db;color:#111827;background:white}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">SR</div>
+      <div>
+        <h1>SurveyReady</h1>
+        <p class="tagline">Policy-driven environmental documentation for peri-operative areas</p>
+      </div>
+    </div>
+    <div class="actions no-print">
+      <button class="secondary" onclick="window.print()">Print Report</button>
+      <button class="secondary" onclick="exportCSV()">Export CSV</button>
+      <button class="danger" onclick="clearLocalData()">Clear Local Data</button>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs no-print" aria-label="Application sections">
+      <button class="tab active" onclick="showView('dashboard', this)">Dashboard</button>
+      <button class="tab" onclick="showView('quickEntry', this)">Quick Entry</button>
+      <button class="tab" onclick="showView('variance', this)">Variance</button>
+      <button class="tab" onclick="showView('policy', this)">Policy Matrix</button>
+      <button class="tab" onclick="showView('reports', this)">Reports</button>
+      <button class="tab" onclick="showView('about', this)">Azure About</button>
+    </nav>
+
+    <section id="dashboard" class="view active">
+      <div class="grid">
+        <div class="card span-3 metric"><div><span class="muted small">Today's Readings</span><strong id="metricToday">0</strong></div><span class="pill good">Daily Log</span></div>
+        <div class="card span-3 metric"><div><span class="muted small">In Range</span><strong id="metricInRange">0</strong></div><span class="pill good">Compliant</span></div>
+        <div class="card span-3 metric"><div><span class="muted small">Out of Range</span><strong id="metricOutRange">0</strong></div><span class="pill bad">Action Required</span></div>
+        <div class="card span-3 metric"><div><span class="muted small">Open Variances</span><strong id="metricVariance">0</strong></div><span class="pill warn">Follow-up</span></div>
+      </div>
+      <div class="grid">
+        <div class="card span-7">
+          <h2>Live Compliance Snapshot</h2>
+          <p>This application operationalizes the attached policy into daily environmental logging, threshold checks, variance escalation, CSV export, and survey-ready print reporting.</p>
+          <div class="table-wrap"><table><thead><tr><th>Area</th><th>Monitoring</th><th>Temperature</th><th>Humidity</th><th>Airflow / ACH</th></tr></thead><tbody id="snapshotRows"></tbody></table></div>
+        </div>
+        <div class="card span-5">
+          <h2>Required Response Logic</h2>
+          <div class="notice">Any temperature, humidity, airflow, or air exchange reading outside the required range should be immediately reported to the Facility Director or designee by work order, telephone/text, or email.</div>
+          <div class="divider"></div>
+          <p class="small">Variance documentation should include the abnormal reading, notification date/time, corrective action, operational impact, and whether the procedure was delayed, cancelled, or completed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickEntry" class="view">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Quick Entry</h2>
+          <p>Enter beginning-of-day readings. The app validates each value against the policy matrix.</p>
+          <form id="readingForm" class="form-grid">
+            <div class="full"><label for="area">Monitored Area</label><select id="area" required></select></div>
+            <div><label for="readingDate">Date</label><input id="readingDate" type="date" required></div>
+            <div><label for="readingTime">Time</label><input id="readingTime" type="time" required></div>
+            <div><label for="temperature">Temperature °F</label><input id="temperature" type="number" step="0.1" placeholder="70.5"></div>
+            <div><label for="humidity">Humidity %</label><input id="humidity" type="number" step="0.1" placeholder="42"></div>
+            <div><label for="airflow">Airflow Direction</label><select id="airflow"><option value="">Not checked / not required</option><option>Positive</option><option>Negative</option><option>Mixed / Area Specific</option></select></div>
+            <div><label for="ach">Air Exchanges Per Hour</label><input id="ach" type="number" step="0.1" placeholder="20"></div>
+            <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Work order, surgeon preference, notification, reset, operational impact, or follow-up."></textarea></div>
+            <div class="full"><button type="submit">Save Reading</button></div>
+          </form>
+        </div>
+        <div class="card span-7">
+          <h2>Recent Readings</h2>
+          <div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Area</th><th>Temp</th><th>Humidity</th><th>Airflow</th><th>ACH</th><th>Status</th></tr></thead><tbody id="readingRows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="variance" class="view">
+      <div class="grid">
+        <div class="card span-5">
+          <h2>Variance Documentation</h2>
+          <p>Use when a reading is out of range, airflow is incorrect, ACH is below minimum, or an HVAC failure affects an operative area.</p>
+          <form id="varianceForm" class="form-grid">
+            <div class="full"><label for="varianceArea">Affected Area</label><select id="varianceArea" required></select></div>
+            <div><label for="varianceDate">Date</label><input id="varianceDate" type="date" required></div>
+            <div><label for="varianceTime">Time</label><input id="varianceTime" type="time" required></div>
+            <div class="full"><label for="issueType">Issue Type</label><select id="issueType" required><option>Temperature out of range</option><option>Humidity out of range</option><option>Airflow direction issue</option><option>Air exchanges below minimum</option><option>HVAC system failure</option><option>Other environmental variance</option></select></div>
+            <div class="full"><label for="notification">Notification Method</label><select id="notification" required><option>Work Order</option><option>Telephone or Text</option><option>Email</option><option>Multiple Methods</option></select></div>
+            <div class="full"><label for="impact">Procedure / Surgery Impact</label><select id="impact" required><option>No procedure affected</option><option>Procedure completed</option><option>Procedure delayed</option><option>Procedure cancelled</option><option>Pending leadership decision</option></select></div>
+            <div class="full"><label for="correctiveAction">Corrective Action / Follow-up</label><textarea id="correctiveAction" required placeholder="Document facility notification, engineering control measures, room reset, cleaning, event report, or leadership decision."></textarea></div>
+            <div class="full"><button type="submit">Save Variance</button></div>
+          </form>
+        </div>
+        <div class="card span-7">
+          <h2>Variance Log</h2>
+          <div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Area</th><th>Issue</th><th>Notification</th><th>Impact</th><th>Action</th></tr></thead><tbody id="varianceRows"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="policy" class="view">
+      <div class="card">
+        <h2>Policy Matrix</h2>
+        <p>Static threshold table derived from the uploaded Legent policy. Areas marked “not required” remain visible for survey clarity but are excluded from out-of-range calculations for that parameter.</p>
+        <div id="policyMatrix" class="matrix-card"></div>
+      </div>
+    </section>
+
+    <section id="reports" class="view">
+      <div class="grid">
+        <div class="card span-8">
+          <h2>Survey-Ready Report</h2>
+          <p>This view is optimized for printing or saving as PDF. Use <span class="kbd">Print Report</span> to generate a packet for leadership review, Environment of Care reporting, or survey support.</p>
+          <div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Area</th><th>Status</th><th>Findings</th><th>Notes</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+        </div>
+        <div class="card span-4">
+          <h2>HVAC Failure Rule</h2>
+          <p class="small">If an HVAC failure impacts an OR/procedure area, active surgeries should be completed as soon as possible. Elective cases planned for affected rooms should be delayed or cancelled until HVAC function is restored and the room is appropriately cleaned.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="view">
+      <div class="grid">
+        <div class="card span-7">
+          <h2>Azure Static Web Apps Deployment</h2>
+          <p>This version is packaged for Azure Static Web Apps. It has no build step, no server runtime, and no required database. The initial version stores entries in the browser through localStorage.</p>
+          <div class="divider"></div>
+          <h3>Recommended activation path</h3>
+          <p class="small">Upload the app folder to a GitHub repository, create an Azure Static Web App, connect the repository, use <span class="kbd">/</span> as the app location, leave API location blank, and leave output location blank.</p>
+          <p class="small">For enterprise use, the next layer should add Azure authentication and move localStorage data into an approved backend such as Azure Functions + Table Storage, Cosmos DB, SQL, Dataverse, or SharePoint Lists.</p>
+        </div>
+        <div class="card span-5">
+          <h2>Static App Boundaries</h2>
+          <p class="small"><strong>Included:</strong> policy matrix, daily readings, range validation, variance log, CSV export, print report, Azure configuration file.</p>
+          <p class="small"><strong>Not included yet:</strong> centralized multi-user database, role-based access, audit trail immutability, electronic signatures, Entra ID, or SharePoint sync.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const policyAreas = [
+      { area:"OR Suites", tempMin:68, tempMax:75, humidityMin:20, humidityMax:60, airflow:"Positive", achMin:20, monitoring:"Temperature, humidity, airflow, ACH" },
+      { area:"OR Sterile Corridor", tempMin:null, tempMax:null, humidityMin:null, humidityMax:null, airflow:"Negative to ORs / positive to non-sterile areas", achMin:null, monitoring:"Airflow only" },
+      { area:"Sterilizer Equipment Access", tempMin:null, tempMax:null, humidityMin:null, humidityMax:null, airflow:"Negative", achMin:10, monitoring:"Airflow and ACH" },
+      { area:"Sterilizer Loading & Unloading", tempMin:72, tempMax:78, humidityMin:20, humidityMax:60, airflow:"Positive", achMin:10, monitoring:"Temperature, humidity, airflow, ACH" },
+      { area:"Sterile Processing / Packaging Area", tempMin:72, tempMax:78, humidityMin:null, humidityMax:60, airflow:"Positive", achMin:10, monitoring:"Temperature, humidity max, airflow, ACH" },
+      { area:"Sterile Supply Clean / Sterile Storage", tempMin:72, tempMax:78, humidityMin:null, humidityMax:60, airflow:"Positive", achMin:4, monitoring:"Temperature, humidity max, airflow, ACH" },
+      { area:"Procedure Rooms", tempMin:null, tempMax:null, humidityMin:null, humidityMax:null, airflow:"Not applicable", achMin:null, monitoring:"Not applicable per policy" },
+      { area:"Decontamination Room", tempMin:72, tempMax:78, humidityMin:null, humidityMax:null, airflow:"Negative", achMin:10, monitoring:"Temperature, airflow, ACH" }
+    ];
+
+    const store = {
+      readings: JSON.parse(localStorage.getItem("sr_readings") || "[]"),
+      variances: JSON.parse(localStorage.getItem("sr_variances") || "[]")
+    };
+
+    const today = new Date().toISOString().slice(0,10);
+    const nowTime = () => new Date().toTimeString().slice(0,5);
+
+    function saveStore(){
+      localStorage.setItem("sr_readings", JSON.stringify(store.readings));
+      localStorage.setItem("sr_variances", JSON.stringify(store.variances));
+      renderAll();
+    }
+
+    function showView(id, btn){
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function rangeText(area, type){
+      if(type === "temp") return area.tempMin === null ? "Not required" : `${area.tempMin}-${area.tempMax} °F`;
+      if(type === "humidity") {
+        if(area.humidityMin === null && area.humidityMax === null) return "Not required";
+        if(area.humidityMin === null) return `≤ ${area.humidityMax}%`;
+        return `${area.humidityMin}-${area.humidityMax}%`;
+      }
+      if(type === "ach") return area.achMin === null ? "Not required" : `≥ ${area.achMin} ACH`;
+    }
+
+    function getArea(name){ return policyAreas.find(a => a.area === name); }
+
+    function evaluateReading(r){
+      const area = getArea(r.area);
+      const issues = [];
+      const temp = parseFloat(r.temperature);
+      const humidity = parseFloat(r.humidity);
+      const ach = parseFloat(r.ach);
+
+      if(area.tempMin !== null && !Number.isNaN(temp) && (temp < area.tempMin || temp > area.tempMax)) issues.push(`Temp ${temp}°F outside ${area.tempMin}-${area.tempMax}°F`);
+      if(area.humidityMax !== null && !Number.isNaN(humidity)) {
+        if(area.humidityMin !== null && humidity < area.humidityMin) issues.push(`Humidity ${humidity}% below ${area.humidityMin}%`);
+        if(humidity > area.humidityMax) issues.push(`Humidity ${humidity}% above ${area.humidityMax}%`);
+      }
+      if(area.achMin !== null && !Number.isNaN(ach) && ach < area.achMin) issues.push(`ACH ${ach} below ${area.achMin}`);
+      if(area.airflow === "Positive" && r.airflow && r.airflow !== "Positive") issues.push("Airflow should be positive");
+      if(area.airflow === "Negative" && r.airflow && r.airflow !== "Negative") issues.push("Airflow should be negative");
+
+      return { status: issues.length ? "Out of Range" : "In Range", issues };
+    }
+
+    function pill(status){
+      return status === "In Range" ? '<span class="pill good">In Range</span>' : '<span class="pill bad">Out of Range</span>';
+    }
+
+    function renderSelects(){
+      ["area","varianceArea"].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = policyAreas.map(a => `<option>${a.area}</option>`).join("");
+      });
+      document.getElementById("readingDate").value ||= today;
+      document.getElementById("varianceDate").value ||= today;
+      document.getElementById("readingTime").value ||= nowTime();
+      document.getElementById("varianceTime").value ||= nowTime();
+    }
+
+    function renderSnapshot(){
+      document.getElementById("snapshotRows").innerHTML = policyAreas.map(a => `
+        <tr>
+          <td><strong>${a.area}</strong></td>
+          <td>${a.monitoring}</td>
+          <td>${rangeText(a,"temp")}</td>
+          <td>${rangeText(a,"humidity")}</td>
+          <td>${a.airflow}; ${rangeText(a,"ach")}</td>
+        </tr>`).join("");
+    }
+
+    function renderPolicy(){
+      document.getElementById("policyMatrix").innerHTML = policyAreas.map(a => `
+        <div class="matrix-row">
+          <div><strong>${a.area}</strong><br><span class="muted small">${a.monitoring}</span></div>
+          <div><span class="muted small">Temperature</span><br>${rangeText(a,"temp")}</div>
+          <div><span class="muted small">Humidity</span><br>${rangeText(a,"humidity")}</div>
+          <div><span class="muted small">Airflow / ACH</span><br>${a.airflow}; ${rangeText(a,"ach")}</div>
+        </div>`).join("");
+    }
+
+    function renderReadings(){
+      const rows = [...store.readings].reverse().slice(0,30).map(r => {
+        const result = evaluateReading(r);
+        return `<tr><td>${r.date} ${r.time}</td><td>${r.area}</td><td>${r.temperature || "—"}</td><td>${r.humidity || "—"}</td><td>${r.airflow || "—"}</td><td>${r.ach || "—"}</td><td>${pill(result.status)}</td></tr>`;
+      }).join("");
+      document.getElementById("readingRows").innerHTML = rows || `<tr><td colspan="7" class="muted">No readings saved yet.</td></tr>`;
+    }
+
+    function renderVariances(){
+      const rows = [...store.variances].reverse().map(v => `<tr><td>${v.date} ${v.time}</td><td>${v.area}</td><td>${v.issueType}</td><td>${v.notification}</td><td>${v.impact}</td><td>${v.correctiveAction}</td></tr>`).join("");
+      document.getElementById("varianceRows").innerHTML = rows || `<tr><td colspan="6" class="muted">No variances saved yet.</td></tr>`;
+    }
+
+    function renderReports(){
+      const rows = [...store.readings].reverse().map(r => {
+        const result = evaluateReading(r);
+        return `<tr><td>${r.date} ${r.time}</td><td>${r.area}</td><td>${pill(result.status)}</td><td>${result.issues.join("; ") || "No abnormal findings identified."}</td><td>${r.notes || "—"}</td></tr>`;
+      }).join("");
+      document.getElementById("reportRows").innerHTML = rows || `<tr><td colspan="5" class="muted">No report data available.</td></tr>`;
+    }
+
+    function renderMetrics(){
+      const todayReadings = store.readings.filter(r => r.date === today);
+      const evaluated = todayReadings.map(evaluateReading);
+      document.getElementById("metricToday").textContent = todayReadings.length;
+      document.getElementById("metricInRange").textContent = evaluated.filter(e => e.status === "In Range").length;
+      document.getElementById("metricOutRange").textContent = evaluated.filter(e => e.status !== "In Range").length;
+      document.getElementById("metricVariance").textContent = store.variances.length;
+    }
+
+    function renderAll(){
+      renderSelects(); renderSnapshot(); renderPolicy(); renderReadings(); renderVariances(); renderReports(); renderMetrics();
+    }
+
+    document.getElementById("readingForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const reading = {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        area: area.value, date: readingDate.value, time: readingTime.value,
+        temperature: temperature.value, humidity: humidity.value, airflow: airflow.value, ach: ach.value, notes: notes.value
+      };
+      const result = evaluateReading(reading);
+      store.readings.push(reading);
+      if(result.status === "Out of Range") {
+        alert("Out-of-range reading detected. Create a variance entry and notify the Facility Director or designee.");
+      }
+      e.target.reset();
+      readingDate.value = today; readingTime.value = nowTime();
+      saveStore();
+    });
+
+    document.getElementById("varianceForm").addEventListener("submit", e => {
+      e.preventDefault();
+      store.variances.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        area: varianceArea.value, date: varianceDate.value, time: varianceTime.value,
+        issueType: issueType.value, notification: notification.value, impact: impact.value, correctiveAction: correctiveAction.value
+      });
+      e.target.reset();
+      varianceDate.value = today; varianceTime.value = nowTime();
+      saveStore();
+    });
+
+    function exportCSV(){
+      const header = ["type","date","time","area","temperature","humidity","airflow","ach","status","issue_or_notes","notification","impact","corrective_action"];
+      const readingRows = store.readings.map(r => {
+        const result = evaluateReading(r);
+        return ["reading",r.date,r.time,r.area,r.temperature,r.humidity,r.airflow,r.ach,result.status,(result.issues.join("; ") || r.notes),"","",""];
+      });
+      const varianceRows = store.variances.map(v => ["variance",v.date,v.time,v.area,"","","","",v.issueType,"",v.notification,v.impact,v.correctiveAction]);
+      const csv = [header, ...readingRows, ...varianceRows].map(row => row.map(cell => `"${String(cell ?? "").replaceAll('"','""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], {type:"text/csv"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `surveyready_export_${today}.csv`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearLocalData(){
+      if(confirm("Clear all locally stored readings and variances from this browser?")) {
+        localStorage.removeItem("sr_readings");
+        localStorage.removeItem("sr_variances");
+        store.readings = []; store.variances = [];
+        renderAll();
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
